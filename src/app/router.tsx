@@ -1,4 +1,3 @@
-
 import { createBrowserRouter } from "react-router-dom";
 import App from "./App";
 
@@ -9,6 +8,7 @@ import Expertise from "../pages/Expertise";
 import Archive from "../pages/Archive";
 import Contact from "../pages/Contact";
 import ProjectDetail from "../pages/ProjectDetail";
+import NotFound from "../pages/NotFound";
 
 const router = createBrowserRouter([
   {
@@ -22,6 +22,7 @@ const router = createBrowserRouter([
       { path: "expertise", element: <Expertise /> },
       { path: "archive", element: <Archive /> },
       { path: "contact", element: <Contact /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

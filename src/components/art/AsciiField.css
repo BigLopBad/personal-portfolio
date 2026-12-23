@@ -1,0 +1,65 @@
+/* ============================================================
+   ASCII FIELD — live character exhibit
+   ============================================================ */
+
+.ascii-field {
+  position: relative;
+  overflow: hidden;
+  background: #0d0d10;
+  border: 1px solid var(--line);
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ascii-field__pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(8px, 1.15vw, 13px);
+  line-height: 1.06;
+  letter-spacing: 0.06em;
+  color: var(--bone-2);
+  white-space: pre;
+  user-select: none;
+  padding: 14px;
+}
+
+.ascii-field--koi .ascii-field__pre {
+  color: #cfc7b4;
+}
+
+.ascii-field--rain .ascii-field__pre {
+  color: #9aa48c;
+}
+
+.ascii-field--glyph .ascii-field__pre {
+  color: var(--brass-dim);
+}
+
+/* corner ticks — exhibit framing */
+.ascii-field::before,
+.ascii-field::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--cinnabar);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ascii-field::before {
+  top: 7px;
+  left: 7px;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.ascii-field::after {
+  bottom: 7px;
+  right: 7px;
+  border-left: 0;
+  border-top: 0;
+}

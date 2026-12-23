@@ -1,75 +1,48 @@
-# React + TypeScript + Vite
+# The Personal Archive
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> An ongoing study of ideas and systems — *Thought into Form.*
 
-Currently, two official plugins are available:
+A redesign of the original portfolio site into a **digital cabinet of
+curiosities**: dark editorial typography, parchment specimen plates, live
+ASCII exhibits, bilingual literary fragments, and two interactive
+centrepieces (a Three.js brass artifact and a layered 2.5D engraving).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Structure
 
 ```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+src/
+  app/         router + app shell (header / footer / scroll restoration)
+  components/
+    shell/     SiteHeader (incl. full-screen menu), SiteFooter, IconSprite
+    ui/        Reveal, PageHeader, QuoteCard, Marquee, Stamp
+    art/       AsciiField (live character renderer), SpecimenPlate, ChessArtifact
+  data/        site · projects · archive · expertise (single sources of truth)
+  pages/       Home · About · Projects · ProjectDetail · Expertise · Archive
+               · Contact · NotFound
+  scenes/      HomeScene (react-three-fiber hero)
+  styles/      shell · inner · home · archive · profile · work · contact
+  assets/      optimized WebP artwork
 ```
+
+## Commands
+
+```bash
+npm ci        # install
+npm run dev   # dev server
+npm run lint  # eslint
+npm run build # tsc -b && vite build
+npm run preview
+```
+
+## Design system
+
+- **Type:** Playfair Display (display), DM Sans (UI), IBM Plex Mono
+  (catalog/terminal), Vazirmatn (Persian) — all self-hosted via
+  `@fontsource` packages (no external font requests).
+- **Color:** ink `#0b0b0d` · bone `#eae4d6` · parchment `#e7dfce` ·
+  brass `#c5a46d` (hairlines) · cinnabar `#c74a31` (voice/accent).
+- **Motion:** IntersectionObserver reveals, CSS marquees, rAF ASCII fields,
+  pointer-parallax WebGL — all guarded by `prefers-reduced-motion`.
+
+See `DESIGN-NOTES.md` for the creative-direction record, reference-access
+report, and implementation decisions.
