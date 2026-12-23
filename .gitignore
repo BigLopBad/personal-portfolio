@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# audit screenshots (deliverables kept out of git)
+/screenshots/
