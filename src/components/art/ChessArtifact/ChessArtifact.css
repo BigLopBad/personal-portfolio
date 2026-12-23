@@ -1,0 +1,294 @@
+
+/* =========================================
+   CHESS ARTIFACT
+   Interactive 2.5D Mechanical Object
+========================================= */
+
+.chess-artifact {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  max-width: 340px;
+
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
+
+  overflow: visible;
+  contain: layout style;
+}
+
+/* =========================================
+   INTERACTION AREA
+========================================= */
+
+.chess-art-interaction {
+  position: relative;
+  display: block;
+
+  width: 100%;
+  aspect-ratio: 2 / 3;
+
+  padding: 0;
+  margin: 0;
+
+  border: 0;
+  outline: none;
+  background: transparent;
+
+  cursor: grab;
+  touch-action: pan-y;
+
+  overflow: visible;
+
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chess-art-interaction:active {
+  cursor: grabbing;
+}
+
+.chess-art-interaction:focus-visible {
+  outline: 1px solid var(--gold, #c5a46d);
+  outline-offset: 8px;
+}
+
+/* =========================================
+   3D DEPTH CONTAINER
+========================================= */
+
+.chess-art-depth {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  transform-style: preserve-3d;
+  transform-origin: center center;
+
+  transition:
+    transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  will-change: transform;
+}
+
+/* =========================================
+   INDIVIDUAL FLOATING LAYERS
+========================================= */
+
+.chess-art-layer {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+
+  transform-style: preserve-3d;
+  transform-origin: center center;
+
+  pointer-events: none;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+
+  transition:
+    transform 750ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 650ms ease;
+
+  will-change: transform, filter;
+}
+
+/* Individual layer behavior */
+
+.chess-art-layer--draft {
+  z-index: 1;
+}
+
+.chess-art-layer--train {
+  z-index: 2;
+}
+
+.chess-art-layer--pinion {
+  z-index: 3;
+}
+
+.chess-art-layer--wheel {
+  z-index: 4;
+}
+
+.chess-art-layer--king {
+  z-index: 5;
+}
+
+/* =========================================
+   SVG IMAGE
+========================================= */
+
+.chess-art-svg {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.chess-art-svg image {
+  pointer-events: none;
+}
+
+/* =========================================
+   FLOATING OBJECT ATMOSPHERE
+========================================= */
+
+.chess-artifact::before {
+  content: "";
+
+  position: absolute;
+
+  width: 72%;
+  height: 12%;
+
+  left: 14%;
+  bottom: 3%;
+
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 0, 0, 0.38) 0%,
+    rgba(0, 0, 0, 0.16) 42%,
+    transparent 75%
+  );
+
+  filter: blur(18px);
+
+  transform: translateY(15px);
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Subtle ambient light */
+
+.chess-artifact::after {
+  content: "";
+
+  position: absolute;
+  inset: 5% 12%;
+
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    rgba(197, 164, 109, 0.055),
+    transparent 68%
+  );
+
+  filter: blur(28px);
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =========================================
+   STATIC FALLBACK
+========================================= */
+
+.chess-art-static {
+  display: none;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.chess-art-fallback {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chess-art-fallback img {
+  display: block;
+
+  width: 100%;
+  height: auto;
+
+  object-fit: contain;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .chess-artifact {
+    max-width: 230px;
+    perspective: 850px;
+  }
+
+  .chess-art-layer {
+    transition-duration: 600ms;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .chess-artifact {
+    max-width: 190px;
+  }
+
+  .chess-art-depth {
+    transition-duration: 500ms;
+  }
+
+  .chess-art-layer {
+    transition-duration: 550ms;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .chess-art-interaction {
+    display: none;
+  }
+
+  .chess-art-static {
+    display: block;
+  }
+
+  .chess-art-layer,
+  .chess-art-depth {
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   POINTER / DEVICE OPTIMIZATION
+========================================= */
+
+@media (hover: none) {
+  .chess-art-interaction {
+    cursor: default;
+  }
+}
+
+/* =========================================
+   PERFORMANCE SAFETY
+========================================= */
+
+@media (max-width: 768px) {
+  .chess-art-layer {
+    will-change: auto;
+  }
+}
