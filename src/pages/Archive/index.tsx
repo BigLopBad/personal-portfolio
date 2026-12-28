@@ -5,6 +5,8 @@ import QuoteCard from "../../components/ui/QuoteCard";
 import AsciiField from "../../components/art/AsciiField";
 import Stamp from "../../components/ui/Stamp";
 import Marquee from "../../components/ui/Marquee";
+import { Botanical } from "../../components/art/Botanical";
+import PaperFragment from "../../components/art/PaperFragment";
 import {
   archiveEntries,
   archiveFilters,
@@ -31,14 +33,24 @@ function EntryCard({ entry, i }: { entry: ArchiveEntry; i: number }) {
       <span className="arc-card__cat mono">{entry.catalog}</span>
 
       {entry.kind === "fragment" && (
-        <QuoteCard
-          fa={entry.fa}
-          en={entry.en ?? ""}
-          attribution={entry.attribution}
-          rotate={0}
-          tape={false}
-          className="arc-quote"
-        />
+        <>
+          <QuoteCard
+            fa={entry.fa}
+            en={entry.en}
+            attribution={entry.attribution}
+            rotate={(i % 2 ? 1 : -1) * (0.7 + (i % 3) * 0.35)}
+            tape={false}
+            depth={8 + (i % 4) * 2}
+            phase={i * 0.73}
+            className="arc-quote"
+          />
+          {i % 4 === 0 && (
+            <Botanical
+              variant={i % 8 === 0 ? "fragment" : "pressed"}
+              className="arc-card-botanical"
+            />
+          )}
+        </>
       )}
 
       {entry.kind === "plate" && entry.image && (
@@ -51,9 +63,11 @@ function EntryCard({ entry, i }: { entry: ArchiveEntry; i: number }) {
       {entry.kind === "terminal" && (
         <div className="arc-terminal">
           <AsciiField
-            mode={entry.ascii ?? "field"}
-            cols={56}
-            rows={entry.span === "tall" ? 30 : 18}
+            mode={entry.ascii ?? "archive"}
+            cols={entry.span === "wide" ? 88 : 64}
+            rows={entry.span === "tall" ? 34 : entry.span === "wide" ? 28 : 20}
+            seed={i + 3}
+            interactive={entry.id === "arc-koi"}
             label={entry.title}
           />
           <p className="arc-note mono">{entry.note}</p>
@@ -61,11 +75,17 @@ function EntryCard({ entry, i }: { entry: ArchiveEntry; i: number }) {
       )}
 
       {entry.kind === "note" && (
-        <div className="arc-note-card paper">
-          <span className="tape tape--tl" aria-hidden="true" />
+        <PaperFragment
+          className="arc-note-card"
+          rotate={-0.6}
+          depth={9}
+          phase={i * 0.4}
+          label={entry.catalog}
+          tape
+        >
           <h3 className="arc-note-card__title">{entry.title}</h3>
           <p>{entry.note}</p>
-        </div>
+        </PaperFragment>
       )}
 
       {entry.kind !== "note" && (
@@ -99,7 +119,7 @@ export default function Archive() {
         eyebrow="The collection"
         title="The"
         titleAccent="Archive"
-        intro="A curated drawer of fragments, plates, and terminal exhibits — literary scraps, torn correspondence, and characters that refuse to sit still. Not a blog. A cabinet."
+        intro="A curated drawer of fragments, plates, and terminal exhibits — literary scraps, torn correspondence, blue specimens, and characters that refuse to sit still. Not a blog. A cabinet."
         meta={`${archiveEntries.length} entries · ongoing`}
       >
         <Stamp
@@ -109,9 +129,9 @@ export default function Archive() {
         />
       </PageHeader>
 
-      {/* — collage introduction — */}
+      {/* — collage introduction + botanical note — */}
       <section className="container arc-intro">
-        <Reveal variant="mask">
+        <Reveal variant="mask" className="arc-intro-plate">
           <figure className="arc-hero-plate">
             <img
               src={collageImg}
@@ -123,6 +143,21 @@ export default function Archive() {
               <span className="arc-hero-fig">FIG. A</span>
             </figcaption>
           </figure>
+        </Reveal>
+
+        <Reveal className="arc-intro-aside" delay={0.15}>
+          <Botanical variant="blue" className="arc-intro-flower" sway />
+          <Botanical variant="engraving" className="arc-intro-engraving" />
+          <PaperFragment
+            className="arc-intro-note"
+            rotate={3}
+            depth={13}
+            phase={1.4}
+            label="CURATOR'S NOTE / 000"
+            handwriting
+          >
+            <span>pages, not conclusions</span>
+          </PaperFragment>
         </Reveal>
       </section>
 

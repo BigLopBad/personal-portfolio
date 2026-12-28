@@ -49,7 +49,7 @@ function Artifact() {
         <mesh>
           <icosahedronGeometry args={[0.16, 1]} />
           <meshStandardMaterial
-            color="#eae4d6"
+            color="#e6dfd0"
             emissive="#8d7040"
             emissiveIntensity={0.28}
             metalness={0.5}
@@ -69,12 +69,12 @@ function Artifact() {
 
         <mesh position={[1.5, 0, 0]}>
           <sphereGeometry args={[0.04, 16, 16]} />
-          <meshBasicMaterial color="#eae4d6" />
+          <meshBasicMaterial color="#e6dfd0" />
         </mesh>
 
         <mesh position={[-1.2, 0.4, 0.2]}>
           <sphereGeometry args={[0.026, 16, 16]} />
-          <meshBasicMaterial color="#c74a31" />
+          <meshBasicMaterial color="#a33a35" />
         </mesh>
       </group>
     </group>
@@ -93,7 +93,7 @@ export default function HomeScene() {
         <directionalLight position={[3, 4, 5]} intensity={1.7} />
         <pointLight position={[-3, -2, 2]} color="#c5a46d" intensity={9} />
         <pointLight position={[2, 1, -3]} color="#8d7040" intensity={4} />
-        <pointLight position={[0, 3, -1]} color="#c74a31" intensity={2} />
+        <pointLight position={[0, 3, -1]} color="#a33a35" intensity={2} />
 
         <Float speed={1} rotationIntensity={0.07} floatIntensity={0.16}>
           <Artifact />

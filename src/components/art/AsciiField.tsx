@@ -1,276 +1,301 @@
-import { useEffect, useRef } from "react";
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
+import {
+  asciiRamp,
+  sampleAscii,
+  type AsciiMode,
+} from "./asciiSamplers";
 import "./AsciiField.css";
 
+export type { AsciiMode } from "./asciiSamplers";
+
+const DARK_PALETTES = [
+  ["#4b463e", "#6f685c", "#858078", "#b8b0a2", "#e6dfd0"],
+  ["#263b47", "#536d80", "#7892a2", "#a9bdc4", "#d4dedf"],
+  ["#6f5838", "#c5a46d", "#d5bd8e", "#e6dfd0", "#f0e9d9"],
+  ["#71251f", "#a33a35", "#c26458", "#d98a77", "#e6dfd0"],
+];
+
+const PAPER_PALETTES = [
+  ["#8a8173", "#6f685c", "#554d40", "#3d372e", "#1d1a16"],
+  ["#8798a0", "#536d80", "#3e5664", "#2f4655", "#1e303b"],
+  ["#a58b5e", "#c5a46d", "#8a6d3e", "#6f5838", "#4d3d27"],
+  ["#b76a5d", "#a33a35", "#71251f", "#551b18", "#351110"],
+];
+
+const clamp = (value: number, min = 0, max = 1) =>
+  Math.max(min, Math.min(max, value));
+
 /**
- * AsciiField — a live character-grid renderer.
- * Modes: 'koi' (shy fish), 'field' (signal noise), 'rain' (glyph fall), 'glyph' (orbit dial).
- * Runs at ~12 fps; renders a single static frame under prefers-reduced-motion.
+ * AsciiField — a live character-grid drawing on one canvas.
+ *
+ * The grid is calculated from the actual element size and the font's measured
+ * monospace advance, so cells keep their aspect ratio at every breakpoint.
+ * There is no per-character DOM and no random frame replacement: every
+ * composition is a continuous function of time and pointer position.
  */
-
-type Mode = "koi" | "field" | "rain" | "glyph";
-
-const RAMP = " .·:-=+*#%@";
-const KOI_CHARS = { body: "@%#*+=-:.", fin: "»«/><" };
-
-interface Fish {
-  x: number;
-  y: number;
-  dir: number;
-  speed: number;
-  len: number;
-  phase: number;
-}
-
-function makeFish(cols: number, rows: number): Fish[] {
-  return [
-    { x: cols * 0.2, y: rows * 0.3, dir: 0.35, speed: 0.14, len: 16, phase: 0 },
-    { x: cols * 0.7, y: rows * 0.62, dir: Math.PI + 0.2, speed: 0.11, len: 12, phase: 2.1 },
-    { x: cols * 0.45, y: rows * 0.8, dir: -0.4, speed: 0.09, len: 9, phase: 4.4 },
-  ];
-}
-
 export default function AsciiField({
-  mode = "koi",
+  mode = "specimen",
   cols = 72,
   rows = 28,
   className = "",
   label,
+  interactive = false,
+  seed = 1,
+  paper = false,
 }: {
-  mode?: Mode;
+  mode?: AsciiMode;
+  /** target grid density; the renderer clamps it to the available space */
   cols?: number;
   rows?: number;
   className?: string;
   label?: string;
+  /** enables keyboard/pointer exploration and a visible interaction hint */
+  interactive?: boolean;
+  seed?: number;
+  /** use ink colours for an aged-paper plate */
+  paper?: boolean;
 }) {
-  const preRef = useRef<HTMLPreElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const pointerTarget = useRef({ x: 0.5, y: 0.5 });
+  const pointerInside = useRef(false);
+  const keyVector = useRef({ x: 0, y: 0 });
+  const inkOnPaper = paper || className.includes("ascii-field--paper");
 
   useEffect(() => {
-    const pre = preRef.current;
-    if (!pre) return;
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const fish = mode === "koi" ? makeFish(cols, rows) : [];
-    const pointer = { x: -999, y: -999, active: false };
-    const rainCols: { y: number; speed: number; chars: string[] }[] = [];
-    if (mode === "rain") {
-      for (let i = 0; i < cols; i++) {
-        rainCols.push({
-          y: Math.random() * rows,
-          speed: 0.25 + Math.random() * 0.5,
-          chars: Array.from({ length: 8 }, () => randomGlyph()),
-        });
-      }
-    }
-
-    const onMove = (e: PointerEvent) => {
-      const rect = pre.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * cols;
-      pointer.y = ((e.clientY - rect.top) / rect.height) * rows;
-      pointer.active = true;
-    };
-    const onLeave = () => {
-      pointer.active = false;
-    };
-    pre.parentElement?.addEventListener("pointermove", onMove);
-    pre.parentElement?.addEventListener("pointerleave", onLeave);
-
-    let t = 0;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduced = motionQuery.matches;
+    let visible = true;
+    let width = 0;
+    let height = 0;
+    let gridCols = 1;
+    let gridRows = 1;
+    let cellW = 1;
+    let cellH = 1;
+    let fontSize = 10;
+    let offsetX = 0;
+    let offsetY = 0;
     let raf = 0;
     let last = 0;
-    const FPS = 12;
+    let disposed = false;
+    const start = performance.now();
+    const pointerCurrent = { x: 0.5, y: 0.5 };
 
-    const draw = () => {
-      t += 1;
-      let out = "";
+    const colorFor = (tone: 0 | 1 | 2 | 3, density: number) => {
+      const palettes = inkOnPaper ? PAPER_PALETTES : DARK_PALETTES;
+      const palette = palettes[tone];
+      const index = Math.min(
+        palette.length - 1,
+        Math.floor(density * (palette.length - 1))
+      );
+      return palette[index];
+    };
 
-      if (mode === "koi") {
-        const grid = new Float32Array(cols * rows);
+    const draw = (time: number) => {
+      if (!width || !height) return;
+      context.clearRect(0, 0, width, height);
 
-        // water shimmer
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const v =
-              0.06 +
-              0.05 * Math.sin(x * 0.31 + t * 0.21) * Math.cos(y * 0.43 - t * 0.17);
-            grid[y * cols + x] = v;
-          }
-        }
+      const keyboardActive = Math.abs(keyVector.current.x) + Math.abs(keyVector.current.y) > 0;
+      const targetX = keyboardActive
+        ? clamp(0.5 + keyVector.current.x * 0.24)
+        : pointerTarget.current.x;
+      const targetY = keyboardActive
+        ? clamp(0.5 + keyVector.current.y * 0.24)
+        : pointerTarget.current.y;
+      pointerCurrent.x += (targetX - pointerCurrent.x) * 0.075;
+      pointerCurrent.y += (targetY - pointerCurrent.y) * 0.075;
 
-        for (const f of fish) {
-          // swim + avoid pointer
-          if (pointer.active) {
-            const dx = f.x - pointer.x;
-            const dy = (f.y - pointer.y) * 1.6;
-            const d = Math.hypot(dx, dy);
-            if (d < 10 && d > 0.01) {
-              const away = Math.atan2(dy, dx);
-              let diff = away - f.dir;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              f.dir += diff * 0.06;
-            }
-          }
-          f.x += Math.cos(f.dir) * f.speed;
-          f.y += Math.sin(f.dir) * f.speed * 0.55;
-          f.dir += 0.008 * Math.sin(t * 0.05 + f.phase);
+      const ramp = asciiRamp(mode);
+      context.font = `500 ${fontSize}px "IBM Plex Mono", monospace`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
 
-          // wrap
-          if (f.x > cols + f.len) f.x = -f.len;
-          if (f.x < -f.len) f.x = cols + f.len;
-          if (f.y > rows - 1) f.y = 1;
-          if (f.y < 0) f.y = rows - 2;
-
-          const cos = Math.cos(f.dir);
-          const sin = Math.sin(f.dir);
-          const wiggle = 0.35 * Math.sin(t * 0.35 + f.phase);
-
-          // rasterise fish body as an oriented ellipse + tapering tail
-          const reach = Math.ceil(f.len + 4);
-          for (let oy = -5; oy <= 5; oy++) {
-            for (let ox = -reach; ox <= reach; ox++) {
-              // local coords
-              const lx = ox * cos + oy * sin;
-              const ly = -ox * sin + oy * cos;
-              const gx = Math.round(f.x + ox);
-              const gy = Math.round(f.y + oy);
-              if (gx < 0 || gx >= cols || gy < 0 || gy >= rows) continue;
-
-              let v = 0;
-              const half = f.len / 2;
-              const wigY = wiggle * (lx / half);
-              const bodyD =
-                ((lx - wigY) / half) ** 2 + (ly / (2.1 + f.len * 0.06)) ** 2;
-              if (bodyD < 1) v = 1.15 - bodyD * 0.55;
-
-              // tail
-              const tailStart = -half - 1;
-              if (lx < tailStart && lx > tailStart - f.len * 0.45) {
-                const p = (tailStart - lx) / (f.len * 0.45);
-                const spread = 0.4 + p * 2.6;
-                if (Math.abs(ly - wigY * (1 + p)) < spread * (1 - p * 0.3))
-                  v = Math.max(v, 0.95 - p * 0.35);
-              }
-
-              if (v > grid[gy * cols + gx]) grid[gy * cols + gx] = v;
-            }
-          }
-        }
-
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const v = grid[y * cols + x];
-            if (v > 0.6) {
-              const idx = Math.min(
-                KOI_CHARS.body.length - 1,
-                Math.floor((v - 0.6) / 0.6 * KOI_CHARS.body.length)
-              );
-              out += KOI_CHARS.body[idx];
-            } else if (v > 0.08) {
-              out += RAMP[Math.min(RAMP.length - 1, Math.floor(v * 10))];
-            } else {
-              out += Math.random() < 0.004 ? "·" : " ";
-            }
-          }
-          out += "\n";
-        }
-      } else if (mode === "field") {
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const v =
-              0.5 +
-              0.28 * Math.sin(x * 0.22 + t * 0.07) * Math.cos(y * 0.35 - t * 0.05) +
-              0.16 * Math.sin((x + y) * 0.14 - t * 0.045);
-            const i = Math.max(0, Math.min(RAMP.length - 1, Math.floor(v * RAMP.length)));
-            out += v < 0.24 ? " " : RAMP[i];
-          }
-          out += "\n";
-        }
-      } else if (mode === "rain") {
-        for (const c of rainCols) {
-          c.y += c.speed;
-          if (c.y - 8 > rows) {
-            c.y = -2;
-            c.chars = Array.from({ length: 8 }, () => randomGlyph());
-          }
-        }
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const c = rainCols[x];
-            const head = Math.floor(c.y);
-            const d = head - y;
-            if (d >= 0 && d < 8) {
-              out += d === 0 ? "@" : c.chars[d - 1];
-            } else if (Math.random() < 0.012) {
-              out += randomGlyph();
-            } else {
-              out += " ";
-            }
-          }
-          out += "\n";
-        }
-      } else {
-        // glyph — concentric dial
-        const cx = cols / 2;
-        const cy = rows / 2;
-        for (let y = 0; y < rows; y++) {
-          for (let x = 0; x < cols; x++) {
-            const dx = (x - cx) / 2.1;
-            const dy = y - cy;
-            const r = Math.hypot(dx, dy);
-            const a = Math.atan2(dy, dx);
-            const wave =
-              0.5 +
-              0.5 * Math.sin(r * 0.9 - t * 0.11 + Math.sin(a * 3 + t * 0.04) * 1.4);
-            const ring = Math.abs(((r + t * 0.06) % 7) - 3.5);
-            const v = wave * (1 - ring / 4.2);
-            const i = Math.max(0, Math.min(RAMP.length - 1, Math.floor(v * RAMP.length)));
-            out += v < 0.2 ? " " : RAMP[i];
-          }
-          out += "\n";
+      for (let row = 0; row < gridRows; row++) {
+        for (let col = 0; col < gridCols; col++) {
+          const sample = sampleAscii(mode, {
+            u: (col + 0.5) / gridCols,
+            v: (row + 0.5) / gridRows,
+            t: time,
+            aspect: width / Math.max(1, height),
+            seed,
+            pointerX: pointerCurrent.x,
+            pointerY: pointerCurrent.y,
+            pointerActive: pointerInside.current || keyboardActive,
+          });
+          if (sample.density < 0.035) continue;
+          const charIndex = Math.min(
+            ramp.length - 1,
+            Math.max(1, Math.floor(sample.density * (ramp.length - 1)))
+          );
+          const character = ramp[charIndex];
+          if (!character || character === " ") continue;
+          context.fillStyle = colorFor(sample.tone, sample.density);
+          context.fillText(
+            character,
+            offsetX + (col + 0.5) * cellW,
+            offsetY + (row + 0.5) * cellH
+          );
         }
       }
-
-      pre.textContent = out;
     };
 
-    if (reduceMotion) {
-      draw();
-      return () => {
-        pre.parentElement?.removeEventListener("pointermove", onMove);
-        pre.parentElement?.removeEventListener("pointerleave", onLeave);
-      };
-    }
+    const resize = () => {
+      const bounds = wrap.getBoundingClientRect();
+      width = Math.max(1, bounds.width);
+      height = Math.max(1, bounds.height);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Measure the actual font rather than assuming a character width.
+      context.font = `500 10px "IBM Plex Mono", monospace`;
+      const measured = context.measureText("M").width;
+      fontSize = clamp((width / Math.max(24, cols)) / 0.62, 6.5, 15);
+      context.font = `500 ${fontSize}px "IBM Plex Mono", monospace`;
+      cellW = context.measureText("M").width || measured || fontSize * 0.62;
+      cellH = fontSize * 1.12;
+      gridCols = Math.max(1, Math.min(cols, Math.floor(width / cellW)));
+      gridRows = Math.max(1, Math.min(rows, Math.floor(height / cellH)));
+      offsetX = (width - gridCols * cellW) / 2;
+      offsetY = (height - gridRows * cellH) / 2;
+      draw(reduced ? 0 : (performance.now() - start) / 1000);
+    };
 
     const loop = (now: number) => {
+      raf = 0;
+      if (disposed || !visible || reduced) return;
+      if (now - last >= 1000 / 24) {
+        last = now;
+        draw((now - start) / 1000);
+      }
       raf = requestAnimationFrame(loop);
-      if (now - last < 1000 / FPS) return;
-      last = now;
-      draw();
     };
-    raf = requestAnimationFrame(loop);
+
+    const ensureFrame = () => {
+      if (!raf && visible && !reduced && !disposed) {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+
+    const stopFrame = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const bounds = wrap.getBoundingClientRect();
+      pointerTarget.current = {
+        x: clamp((event.clientX - bounds.left) / Math.max(1, bounds.width)),
+        y: clamp((event.clientY - bounds.top) / Math.max(1, bounds.height)),
+      };
+      pointerInside.current = true;
+    };
+    const onPointerLeave = () => {
+      pointerInside.current = false;
+      pointerTarget.current = { x: 0.5, y: 0.5 };
+    };
+    const onMotionChange = () => {
+      reduced = motionQuery.matches;
+      if (reduced) {
+        stopFrame();
+        draw(0);
+      } else {
+        ensureFrame();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+          ensureFrame();
+          if (reduced) draw(0);
+        } else {
+          stopFrame();
+        }
+      },
+      { rootMargin: "100px" }
+    );
+    observer.observe(wrap);
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(wrap);
+    wrap.addEventListener("pointermove", onPointerMove, { passive: true });
+    wrap.addEventListener("pointerleave", onPointerLeave);
+    motionQuery.addEventListener("change", onMotionChange);
+    resize();
+    ensureFrame();
+
+    // Re-measure once the self-hosted monospace font is ready.
+    document.fonts.ready.then(() => {
+      if (!disposed) resize();
+    });
 
     return () => {
-      cancelAnimationFrame(raf);
-      pre.parentElement?.removeEventListener("pointermove", onMove);
-      pre.parentElement?.removeEventListener("pointerleave", onLeave);
+      disposed = true;
+      stopFrame();
+      observer.disconnect();
+      resizeObserver.disconnect();
+      wrap.removeEventListener("pointermove", onPointerMove);
+      wrap.removeEventListener("pointerleave", onPointerLeave);
+      motionQuery.removeEventListener("change", onMotionChange);
     };
-  }, [mode, cols, rows]);
+  }, [mode, cols, rows, seed, inkOnPaper]);
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const directions: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const direction = directions[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    keyVector.current = { x: direction[0], y: direction[1] };
+  };
+
+  const releaseKeys = () => {
+    keyVector.current = { x: 0, y: 0 };
+  };
 
   return (
     <div
-      className={`ascii-field ascii-field--${mode} ${className}`.trim()}
+      ref={wrapRef}
+      className={`ascii-field ascii-field--${mode} ${
+        inkOnPaper ? "ascii-field--paper" : ""
+      } ${className}`.trim()}
+      style={{
+        // Monospace cells are roughly 1.8× taller than their advance width.
+        "--ascii-ratio": `${cols} / ${rows * 1.8}`,
+      } as CSSProperties}
       role="img"
       aria-label={label ?? `Animated ASCII ${mode} exhibit`}
+      tabIndex={interactive ? 0 : undefined}
+      onKeyDown={interactive ? onKeyDown : undefined}
+      onKeyUp={interactive ? releaseKeys : undefined}
+      onBlur={interactive ? releaseKeys : undefined}
+      data-ascii-mode={mode}
     >
-      <pre ref={preRef} className="ascii-field__pre" aria-hidden="true" />
+      <canvas ref={canvasRef} className="ascii-field__canvas" aria-hidden="true" />
+      {interactive && (
+        <span className="ascii-field__hint mono" aria-hidden="true">
+          pointer / arrow keys
+        </span>
+      )}
     </div>
   );
-}
-
-function randomGlyph(): string {
-  const pool = "01<>/\\{}[]#*+-.:;";
-  return pool[(Math.random() * pool.length) | 0];
 }

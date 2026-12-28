@@ -12,7 +12,7 @@
   justify-content: space-between;
   gap: 28px;
   padding-inline: var(--gutter);
-  background: rgba(11, 11, 13, 0.82);
+  background: rgba(9, 9, 9, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);

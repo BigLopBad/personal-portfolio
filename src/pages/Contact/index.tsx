@@ -1,9 +1,7 @@
 import PageHeader from "../../components/ui/PageHeader";
 import Reveal from "../../components/ui/Reveal";
-import QuoteCard from "../../components/ui/QuoteCard";
 import Stamp from "../../components/ui/Stamp";
-import AsciiField from "../../components/art/AsciiField";
-import { site, fragments } from "../../data/site";
+import { site } from "../../data/site";
 import "../../styles/contact.css";
 
 export default function Contact() {
@@ -21,7 +19,6 @@ export default function Contact() {
       </PageHeader>
 
       <section className="container contact-main">
-        {/* email slot */}
         <Reveal className="contact-email">
           {site.emailIsPlaceholder ? (
             <div className="contact-email__slot slot">
@@ -42,7 +39,6 @@ export default function Contact() {
           )}
         </Reveal>
 
-        {/* channels */}
         <Reveal className="contact-channels" delay={0.12}>
           <div className="section-head">
             <h2>
@@ -87,40 +83,14 @@ export default function Contact() {
         </Reveal>
       </section>
 
-      {/* transmission + fragment */}
-      <section className="section contact-lower">
-        <div className="container contact-lower-grid">
-          <Reveal className="contact-transmission">
-            <span className="label">
-              <span className="idx">FIG. 09</span> — Transmission plate
-            </span>
-            <div className="contact-dial">
-              <AsciiField
-                mode="glyph"
-                cols={64}
-                rows={24}
-                label="Rotating ASCII dial"
-              />
-              <span className="contact-dial__cap mono">
-                Listening on all frequencies — try moving across the plate
-              </span>
-            </div>
-          </Reveal>
-
-          <Reveal className="contact-fragment" delay={0.15}>
-            <QuoteCard
-              fa={fragments.tears}
-              en={fragments.tearsEn}
-              attribution="Fragment"
-              rotate={1.4}
-            />
-            <p className="marginalia" style={{ marginTop: 30 }}>
-              Correspondence is a slow art.
-              <br />
-              Letters welcome; haste forgiven.
-            </p>
-          </Reveal>
-        </div>
+      {/* A quiet closing note; Contact intentionally has no decorative exhibit. */}
+      <section className="section container contact-closing">
+        <Reveal>
+          <p className="contact-closing__text display">
+            A considered reply, <em>when there is something to say.</em>
+          </p>
+          <span className="label">OPEN CHANNEL · NO OBLIGATION</span>
+        </Reveal>
       </section>
     </div>
   );

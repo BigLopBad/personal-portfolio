@@ -4,36 +4,42 @@
    ============================================================ */
 
 :root {
-  /* — ink & bone — */
-  --ink: #0b0b0d;
-  --ink-2: #121216;
-  --ink-3: #17171c;
-  --bone: #eae4d6;
-  --bone-2: #b6b0a2;
-  --bone-3: #7e796e;
+  /* — ink & bone: the archive's matte foundation — */
+  --ink: #090909;
+  --ink-2: #141414;
+  --ink-3: #1b1b1a;
+  --bone: #e6dfd0;
+  --bone-2: #b8b0a2;
+  --bone-3: #858078;
 
-  /* — paper — */
-  --paper: #e7dfce;
-  --paper-2: #dbd2bd;
-  --paper-ink: #191713;
-  --paper-ink-2: #55503f;
+  /* — aged paper & ink — */
+  --paper: #e6dfd0;
+  --paper-2: #cfc2aa;
+  --paper-ink: #1d1a16;
+  --paper-ink-2: #554d40;
 
-  /* — accents — */
-  --brass: #c5a46d;
+  /* — restrained metallic & botanical accents — */
+  --gold: #c5a46d;
+  --brass: var(--gold);
   --brass-dim: rgba(197, 164, 109, 0.4);
-  --cinnabar: #c74a31;
-  --cinnabar-soft: rgba(199, 74, 49, 0.35);
+  --cinnabar: #a33a35;
+  --cinnabar-soft: rgba(163, 58, 53, 0.35);
+  --blue: #536d80;
+  --botanical-blue: var(--blue);
+  --blue-soft: rgba(83, 109, 128, 0.35);
+  --moss: #7d8a6a;
 
   /* — lines — */
-  --line: rgba(234, 228, 214, 0.14);
-  --line-2: rgba(234, 228, 214, 0.3);
-  --line-ink: rgba(25, 23, 19, 0.22);
+  --line: rgba(230, 223, 208, 0.13);
+  --line-2: rgba(230, 223, 208, 0.28);
+  --line-ink: rgba(29, 26, 22, 0.22);
 
   /* — type — */
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-fa: "Vazirmatn", "DM Sans", system-ui, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 
   /* — layout — */
   --gutter: clamp(20px, 6vw, 92px);
@@ -71,6 +77,23 @@ body {
 
 body.menu-open {
   overflow: hidden;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* A fixed, almost invisible fibre/grain layer; never animated. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.7'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
 }
 
 ::selection {
@@ -262,7 +285,7 @@ ol {
 
 .paper {
   background:
-    radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.5), transparent 60%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), transparent 48%),
     linear-gradient(180deg, var(--paper), var(--paper-2));
   color: var(--paper-ink);
   position: relative;

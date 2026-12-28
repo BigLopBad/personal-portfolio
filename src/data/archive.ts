@@ -9,15 +9,15 @@ export interface ArchiveEntry {
   /** grid span hint for the curated wall */
   span: "wide" | "tall" | "normal";
   title: string;
-  /** Persian text (RTL) when present */
+  /** Persian text (RTL) when present; supplied text is kept verbatim. */
   fa?: string;
   en?: string;
   attribution?: string;
   /** image src for plates */
   image?: string;
   imageCaption?: string;
-  /** ascii mode for terminal entries */
-  ascii?: "koi" | "field" | "glyph" | "rain";
+  /** a distinct ASCII composition for terminal entries */
+  ascii?: "bloom" | "koi" | "figure" | "archive" | "rain";
   note?: string;
 }
 
@@ -39,8 +39,6 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "normal",
     title: "Chaos, and a dancing star",
     fa: fragments.forough,
-    en: fragments.foroughEn,
-    attribution: "After Forough Farrokhzad",
   },
   {
     id: "arc-koi",
@@ -49,7 +47,7 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "tall",
     title: "Koi, rendered in characters",
     ascii: "koi",
-    note: "Exhibit A — a living ASCII field. Move your pointer; the fish are shy.",
+    note: "Exhibit A — a living koi field. Move your pointer; the water answers.",
   },
   {
     id: "arc-camus",
@@ -85,17 +83,15 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "normal",
     title: "Live with the questions",
     fa: fragments.questions,
-    en: fragments.questionsEn,
-    attribution: "Fragment",
   },
   {
-    id: "arc-field",
+    id: "arc-figure",
     catalog: "ARC-008",
     kind: "terminal",
     span: "normal",
-    title: "Signal field",
-    ascii: "field",
-    note: "Exhibit B — noise resolving into structure.",
+    title: "Figure / interference",
+    ascii: "figure",
+    note: "Exhibit B — a profile held together by contour and interference.",
   },
   {
     id: "arc-kisses",
@@ -104,8 +100,6 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "tall",
     title: "Kisses, framed like letters",
     fa: fragments.kisses,
-    en: fragments.kissesEn,
-    attribution: "Fragment",
   },
   {
     id: "arc-pages",
@@ -114,8 +108,6 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "normal",
     title: "The pages I have read",
     fa: fragments.pages,
-    en: fragments.pagesEn,
-    attribution: "After Seneca",
   },
   {
     id: "arc-note",
@@ -141,27 +133,32 @@ export const archiveEntries: ArchiveEntry[] = [
     span: "normal",
     title: "Tears, knotted into a smile",
     fa: fragments.tears,
-    en: fragments.tearsEn,
-    attribution: "Fragment",
   },
   {
-    id: "arc-rain",
+    id: "arc-archive",
     catalog: "ARC-014",
     kind: "terminal",
     span: "normal",
-    title: "Glyph rain",
-    ascii: "rain",
-    note: "Exhibit C — characters falling into pattern.",
+    title: "Digital archive / experiment",
+    ascii: "archive",
+    note: "Exhibit C — nested frames, scan bands and deterministic data streams.",
+  },
+  {
+    id: "arc-bloom",
+    catalog: "ARC-015",
+    kind: "terminal",
+    span: "wide",
+    title: "Bloom / a seven-petal study",
+    ascii: "bloom",
+    note: "Exhibit D — an organic character field, breathing at the edge of recognition.",
   },
   {
     id: "arc-flower",
-    catalog: "ARC-015",
+    catalog: "ARC-016",
     kind: "fragment",
     span: "normal",
     title: "A single branch of flowers",
     fa: fragments.flower,
-    en: fragments.flowerEn,
-    attribution: "Fragment",
   },
 ];
 

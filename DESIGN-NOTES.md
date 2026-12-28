@@ -1,71 +1,75 @@
-# Design Notes — "The Living Archive"
+# Design Notes — The Living Archive
 
-Working record of major creative and technical decisions for the redesign
-(branch `arena/b8c9248b-personal-portfolio`).
+Implementation record for branch `arena/b8c9248b-personal-portfolio`.
+The current brief is an evolution of the existing portfolio, not a from-zero
+redesign. Reference collection and Pinterest browsing are explicitly out of
+scope; the direction is implemented from the supplied art-direction brief.
 
-## 1. Reference collection — access report (honesty first)
+## 1. Visual system
 
-| Reference | Access result |
-|---|---|
-| All 26 `pinterest.com/pin/…` links + `pin.it/1Tb3WrJop` | ❌ **Inaccessible** — HTTP 403 from every Pinterest regional domain, AMP path, and short link (Pinterest blocks this environment's network). No Wayback Machine snapshots exist for the tested pins; search engines do not index the pin IDs. **Content was NOT invented.** |
-| Instagram reel `DhMTXg1KtWV`, TikTok discover `ascii-art-animated`, X post `2114611049702011197` | ❌ Inaccessible — HTTP 400/403. |
-| Google `imgres` ASCII-art links (Product Hunt "Image to ASCII", koi/jellyfish ASCII, block-effect tutorial) | ✅ Partially inspected — fetched the Product Hunt result page and viewed ASCII-art search imagery (animated ASCII koi on teal water, terminal ASCII aquarium, ASCII block/grain effects, ASCII typography covers). |
-| Literary fragments supplied in the message (Forough-style line, Camus, Rilke, Shakespeare, questions/answers, “pages I’ve read”, Persian ghazal couplets, “tears → smile”) | ✅ Full text provided directly — used verbatim as Archive/Home fragments with attribution where the author is well known. |
-| Existing repository assets | ✅ Inspected directly: letter-collage with poppy (`playyy-image-1`), ASCII koi artwork (`playyy-image-2`, `hero.png`), plaster hand + botanical globe (`playyy-image-3`), collage variant (`playyy-image-4`), mechanical chess-king engraving (`horological-sketch.png`). |
-| Image-search grounding (dark-academia botanical/engraving collages, ASCII art) | ✅ Viewed — used only to triangulate the *mood* of the inaccessible pins. |
+- **Foundation:** `#090909` background, `#141414` surface, `#E6DFD0` bone,
+  `#858078` muted text, `#C5A46D` gold, `rgba(230,223,208,.13)` hairlines.
+- **Accents:** cinnabar `#A33A35` and desaturated botanical blue `#536D80`.
+- **Materials:** matte dark surfaces, aged paper with fibre noise, irregular
+  torn edges, ink, fine SVG engraving, restrained metallic details, and a
+  static subtle grain layer. No glass effect system or stock floral backgrounds.
+- **Type:** Playfair Display, DM Sans, IBM Plex Mono, Vazirmatn, and
+  self-hosted Caveat for handwritten notes. Persian remains RTL with Vazirmatn.
 
-**Conclusion:** the accessible material points consistently to one direction —
-natural-history museum cataloguing + torn-paper manuscript collage + live ASCII/terminal
-art + bilingual literary marginalia. The Pinterest boards themselves could not be read.
+## 2. Original artwork
 
-## 2. Creative direction — "The Living Archive"
+- `Botanical.tsx` contains original blue-flower, engraving, pressed-flower,
+  and fragment drawings, plus the Hero's surreal botanical skeleton / orbital
+  specimen. The Hero keeps the existing “Thought into Form.” typography and
+  art slot; the botanical object has independent pointer depth and restrained
+  motion.
+- `asciiSamplers.ts` defines continuous procedural fields rather than random
+  frame replacement: `specimen`, `bloom`, `koi`, `figure`, `archive`,
+  `computational`, and the 404's `rain` study.
+- `AsciiField.tsx` renders one canvas, measures the monospace advance, preserves
+  cell proportions, pauses offscreen, and draws a static frame for reduced
+  motion. Expertise also supports arrow-key exploration.
+- `PaperFragment.tsx`, `QuoteCard`, and `SpecimenPlate` use independent depth
+  and phase values. Paper layers do not inherit a single parent animation.
+- `ProjectPlate.tsx` provides deterministic abstract project identifiers. It
+  is labelled as abstract index artwork, not unavailable project imagery.
+- The existing `ChessArtifact` remains near “The archive is never complete.”;
+  its five independently moving layers and keyboard/pointer interaction are
+  preserved.
 
-> Field notes from a digital cabinet of curiosities.
+## 3. Route art direction
 
-- **Ground:** ink black `#0B0B0D`, bone text `#EAE4D6` — the existing dark editorial base, kept.
-- **Paper moments:** parchment panels `#E7DFCE` with ink `#191713` — collage, quotes, specimen labels live on paper; the botanical plate (white ground) is composited with `multiply` on paper.
-- **Accents:** brass `#C5A46D` demoted to hairlines and micro-marks (no more gold ornamentation); **cinnabar `#C74A31`** becomes the voice of the site — stamps, active states, index numbers, underlines.
-- **Type:** Playfair Display (display serif, existing) + DM Sans (UI, existing) + **IBM Plex Mono** (catalog/terminal layer) + **Vazirmatn** (Persian RTL fragments). All self-hosted via `@fontsource` (npm) — the render-blocking Google Fonts `@import` is removed.
-- **Motifs:** catalog numbers (`№`, `FIG.`, `PLATE`, `ARC-…`), hairline rules, marginalia (rotated mono notes), tape corners, circular cinnabar stamps, live ASCII fields, specimen plates, ledger rows.
-- **Motion:** editorial reveals (IntersectionObserver), a slow ticker marquee, independent botanical sway, pointer-shy ASCII koi, refined Three.js brass artifact. Everything gated by `prefers-reduced-motion`.
+- **Home:** botanical Hero, one unique ASCII specimen on torn paper, literary
+  and botanical introduction, clear Selected Works, preserved chess closing.
+- **About:** readable literary biography, supplied Persian fragments, paper
+  notes, and varied botanical plates; personal facts stay placeholders.
+- **Projects / detail:** structured index and per-project abstract identifiers;
+  no forced decorative system or fabricated results.
+- **Expertise:** employer-legible instrument cabinet plus an interactive
+  computational interference exhibit.
+- **Archive:** the most expressive route, with distinct bloom, koi, figure,
+  and digital-archive ASCII experiments, poetry, notes, and botanical plates.
+- **Contact:** minimal correspondence page without a decorative exhibit.
 
-## 3. Major decisions
+## 4. Literature policy
 
-1. Kept routes, the Three.js hero scene, the chess artifact, the headline “Thought into Form.”, and the dark palette; recomposed rather than replaced.
-2. New shared shell: sticky header with catalog-numbered nav + full-screen mobile menu; expanded footer with inline icon sprite (from existing `public/icons.svg` symbols).
-3. Project data extracted to `src/data/projects.ts` (single source of truth). No fabricated metrics: case-study fields render honest “to be documented” slots.
-4. Images optimized to WebP (ImageMagick); unused template files (`react.svg`, `vite.svg`, `hero.png` low-res copy) removed; dead duplicate `src/App.tsx` removed.
-5. `gsap` dependency removed — motion is CSS + IntersectionObserver + rAF (smaller, sufficient).
-6. TypeScript `strict` enabled; lint kept green.
-7. Font files come from `@fontsource/*` packages on npm (verified available) instead of fonts.googleapis.com, which is unreachable from this environment and render-blocking in production.
+The supplied Persian lines and the three supplied English passages are stored
+verbatim in `src/data/site.ts`. No author is attached to an unattributed
+Persian fragment. The previous unsupported “After …” attributions and altered
+wording were removed.
 
-## 4. Page-by-page intent (summary)
+## 5. Validation record
 
-- **Home** — recomposed hero, ticker band, approach + Persian/English quote card, ledger works with ASCII plates, live ASCII-koi paper interlude, chess closing with cinnabar stamp.
-- **Archive** — the centerpiece: collage hero, filterable curated grid mixing quote slips, specimen plates, live ASCII exhibits, typed fragments.
-- **About** — editorial manifesto built around the supplied quotes; hand-and-globe plate; interests/inquiries as indexes; bracketed placeholders where personal facts are unavailable.
-- **Expertise** — “cabinet of instruments”: no progress bars, no percentages; instrument cards + working-method strip.
-- **Projects** — grand index rows with generated ASCII plates per project.
-- **Project detail** — reusable case-study template with honest documentation slots and per-project accent.
-- **Contact** — correspondence page: large mailto slot, channel list, Persian fragment, stamp.
-
-## 5. Delivery status (final)
-
-- All 8 routes redesigned and verified in a headless browser: **0 console errors**,
-  no horizontal overflow at 1440 / 1024 / 768 / 390 px, self-hosted fonts load,
-  mobile full-screen menu navigates + closes, archive filters work
-  (15 → 2 → 15 cards), chess artifact responds to keyboard, reveals fire
-  (21/21 at human scroll speed; the earlier partial counts were a test-harness
-  artifact of ~14,000 px/s scrolling).
-- `npm run lint` ✅ · `npm run build` (tsc strict + vite) ✅ · `npm ci` 0 vulnerabilities.
-- Assets: 10.6 MB → 1.5 MB (WebP, originals removed); dead files deleted
-  (`src/App.tsx`, `src/App.css`, `RoutePlaceholder`, template SVGs, `gsap`).
-- Known cosmetic warning: `THREE.Clock deprecated` — emitted by the
-  drei/three stack inside `HomeScene`; upstream fix pending.
-- **Screenshot caveat:** the Arena image-display pipeline became stuck serving a
-  stale image mid-session, so the agent could not eyeball final captures.
-  Visual correctness was instead verified programmatically: DOM geometry
-  (bounding boxes, overlaps, overflow), computed styles, font loading,
-  interaction state changes, and pixel-band analysis of the final PNGs
-  (paper/ink band distribution matches the design intent).
-  Final captures live in `dist/audit2/` for human review.
+- `npm run lint` — clean.
+- `npm run build` — strict TypeScript and production Vite build pass.
+- Vite preview accepts the Arena host; all eight routes return HTTP 200.
+- Server-render smoke tests pass for Home, About, Projects, ProjectDetail,
+  Expertise, Archive, Contact, and NotFound.
+- Home SVG smoke check: 119 paths, no invalid path character sets; botanical
+  specimen, chess artifact, and one ASCII canvas are present.
+- Exact-quote check: nine supplied strings match; Archive ASCII modes are
+  unique (`koi`, `figure`, `archive`, `bloom`).
+- Browser-based visual QA is not available in this sandbox. Validation therefore
+  uses compile checks, SSR smoke tests, route responses, SVG/path checks, and
+  deterministic character-grid previews; no browser console or screenshot
+  result is claimed here.

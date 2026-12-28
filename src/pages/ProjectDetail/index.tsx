@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import Reveal from "../../components/ui/Reveal";
-import AsciiField from "../../components/art/AsciiField";
+import ProjectPlate from "../../components/art/ProjectPlate";
 import NotFound from "../NotFound";
 import { adjacentProjects, getProject, type ProjectSectionKey } from "../../data/projects";
 import "../../styles/work.css";
@@ -85,14 +85,15 @@ export default function ProjectDetail() {
       <section className="container">
         <Reveal variant="mask">
           <div className="detail-hero-slot">
-            <AsciiField
-              mode="glyph"
-              cols={90}
-              rows={22}
-              label={`Decorative ASCII plate for ${project.name}`}
+            <ProjectPlate
+              slug={project.slug}
+              number={project.number}
+              name={project.name}
+              accent={accent}
+              className="detail-project-plate"
             />
             <span className="detail-hero-slot__tag mono">
-              Plate — {project.slug} · generated live from characters
+              Index plate — {project.slug} · abstract identifier, not case-study imagery
             </span>
           </div>
         </Reveal>

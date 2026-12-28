@@ -230,7 +230,7 @@
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(199, 74, 49, 0.07),
+    rgba(163, 58, 53, 0.07),
     transparent 60%
   );
   opacity: 0;
@@ -318,8 +318,11 @@
 }
 
 .interlude-paper {
+  width: 100%;
+}
+
+.interlude-paper .paper-fragment__sheet {
   padding: clamp(18px, 2.4vw, 34px);
-  transform: rotate(-0.7deg);
   box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55);
 }
 
@@ -393,6 +396,91 @@
 .closing-artifact .chess-artifact {
   width: 100%;
   max-width: 300px;
+}
+
+/* ————————————————————— LIVING MATERIALS ————————————————————— */
+
+.hero-art .botanical-specimen {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-fragment {
+  position: absolute;
+  right: -2%;
+  bottom: 12%;
+  width: clamp(58px, 7vw, 96px);
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-note {
+  position: absolute;
+  right: 2%;
+  bottom: 3%;
+  width: 148px;
+  z-index: 4;
+}
+
+.hero-note .paper-fragment__sheet {
+  padding: 13px 16px 15px;
+}
+
+.hero-note .paper-fragment__label {
+  margin-bottom: 3px;
+  font-size: 7px;
+}
+
+.hero-note .handwriting {
+  font-size: 23px;
+}
+
+.approach-specimen,
+.approach-quote {
+  position: relative;
+}
+
+.approach-engraving {
+  position: absolute;
+  top: -58px;
+  right: -18px;
+  width: 126px;
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.approach-blue {
+  position: absolute;
+  right: -12px;
+  bottom: -54px;
+  width: 76px;
+  opacity: 0.68;
+  pointer-events: none;
+}
+
+.approach-note {
+  max-width: 270px;
+  margin-top: 38px;
+}
+
+.approach-note .paper-fragment__sheet {
+  padding: 17px 21px 19px;
+}
+
+.approach-note .paper-fragment__label {
+  margin-bottom: 5px;
+  font-size: 8px;
+}
+
+.approach-note .handwriting {
+  font-size: 24px;
+}
+
+.interlude-botanical {
+  width: 104px;
+  margin-top: 24px;
+  opacity: 0.72;
 }
 
 /* ————————————————————— RESPONSIVE ————————————————————— */
@@ -470,5 +558,27 @@
   .closing-actions .stamp {
     width: 96px;
     height: 96px;
+  }
+
+  .hero-note {
+    width: 122px;
+  }
+
+  .hero-note .handwriting {
+    font-size: 20px;
+  }
+
+  .hero-fragment {
+    display: none;
+  }
+
+  .approach-engraving {
+    top: -34px;
+    width: 92px;
+  }
+
+  .approach-blue {
+    bottom: -34px;
+    width: 58px;
   }
 }

@@ -1,0 +1,128 @@
+/* ============================================================
+   BOTANICAL — original engraved drawings & hero specimen
+   ============================================================ */
+
+.botanical {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--bone-2);
+}
+
+.botanical--blue {
+  color: #9fb2bc;
+}
+
+.botanical--engraving {
+  color: var(--bone-2);
+}
+
+.botanical--pressed {
+  color: var(--paper-ink-2);
+}
+
+.botanical--fragment {
+  color: var(--blue);
+}
+
+.botanical--sway {
+  transform-origin: 50% 90%;
+  animation: botanical-sway 11s ease-in-out infinite alternate;
+}
+
+@keyframes botanical-sway {
+  from {
+    transform: rotate(-0.7deg) translateY(0);
+  }
+  to {
+    transform: rotate(0.8deg) translateY(-3px);
+  }
+}
+
+.botanical-specimen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.botanical-specimen > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 720px;
+  overflow: visible;
+}
+
+.specimen-back,
+.specimen-main,
+.specimen-front {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.8s var(--ease);
+  will-change: transform;
+}
+
+.specimen-back {
+  transform: translate(var(--specimen-x-far, 0px), var(--specimen-y-far, 0px));
+}
+
+.specimen-main {
+  transform: translate(var(--specimen-x, 0px), var(--specimen-y, 0px))
+    rotate(var(--specimen-rotate, 0deg));
+}
+
+.specimen-front {
+  transform: translate(var(--specimen-x-far, 0px), var(--specimen-y-far, 0px));
+}
+
+.specimen-petals {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: specimen-breathe 14s ease-in-out infinite alternate;
+}
+
+.specimen-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: specimen-core-turn 38s linear infinite;
+}
+
+@keyframes specimen-breathe {
+  from {
+    transform: rotate(-1.2deg) scale(0.985);
+  }
+  to {
+    transform: rotate(1.4deg) scale(1.015);
+  }
+}
+
+@keyframes specimen-core-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 860px) {
+  .botanical-specimen {
+    min-height: 280px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-back,
+  .specimen-main,
+  .specimen-front,
+  .specimen-petals,
+  .specimen-core,
+  .botanical--sway {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

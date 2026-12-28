@@ -101,6 +101,18 @@
   padding: 5px 9px;
 }
 
+/* deterministic project identifier — deliberately not a screenshot */
+.project-plate {
+  width: 100%;
+  color: var(--bone-3);
+}
+
+.project-plate svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 /* hover plate */
 .pindex-plate {
   margin: 0;
@@ -108,8 +120,8 @@
   line-height: 1;
   letter-spacing: 0.1em;
   color: var(--accent);
-  opacity: 0;
-  transform: translateY(8px) rotate(-3deg);
+  opacity: 0.28;
+  transform: translateY(0) rotate(-3deg);
   transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
   pointer-events: none;
   user-select: none;
@@ -251,9 +263,17 @@
   border: 1px solid var(--line);
 }
 
-.detail-hero-slot .ascii-field {
-  border: 0;
+.detail-hero-slot .project-plate {
   min-height: clamp(180px, 30vh, 300px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3vw, 36px);
+}
+
+.detail-hero-slot .project-plate svg {
+  max-width: 300px;
+  max-height: 260px;
 }
 
 .detail-hero-slot__tag {

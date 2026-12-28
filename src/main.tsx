@@ -14,6 +14,8 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/vazirmatn/400.css";
 import "@fontsource/vazirmatn/500.css";
+import "@fontsource/caveat/latin-400.css";
+import "@fontsource/caveat/latin-500.css";
 
 import router from "./app/router";
 import "./index.css";

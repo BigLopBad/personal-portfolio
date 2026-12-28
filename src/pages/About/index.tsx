@@ -4,6 +4,8 @@ import Reveal from "../../components/ui/Reveal";
 import QuoteCard from "../../components/ui/QuoteCard";
 import Stamp from "../../components/ui/Stamp";
 import SpecimenPlate from "../../components/art/SpecimenPlate";
+import { Botanical } from "../../components/art/Botanical";
+import PaperFragment from "../../components/art/PaperFragment";
 import { fragments } from "../../data/site";
 import globeImg from "../../assets/images/hand-globe.webp";
 import "../../styles/profile.css";
@@ -48,6 +50,7 @@ export default function About() {
       {/* — manifesto — */}
       <section className="section container about-hero-grid">
         <Reveal className="about-plate" variant="left">
+          <Botanical variant="engraving" className="about-engraving" />
           <SpecimenPlate
             src={globeImg}
             alt="A stone hand holding a glass sphere armillary containing pressed white flowers"
@@ -55,7 +58,10 @@ export default function About() {
             caption="The hand & the botanical globe — a pressed garden held in orbit"
             rotate={-1.2}
             sway={false}
+            depth={9}
+            phase={0.4}
           />
+          <Botanical variant="blue" className="about-blue-specimen" />
         </Reveal>
 
         <div className="about-manifesto">
@@ -85,6 +91,17 @@ export default function About() {
             </p>
             <span className="label">— Albert Camus</span>
           </Reveal>
+
+          <PaperFragment
+            className="about-note"
+            rotate={-2.2}
+            depth={12}
+            phase={1.1}
+            label="READING NOTE / § 1"
+            handwriting
+          >
+            <span>look twice. keep the question.</span>
+          </PaperFragment>
         </div>
       </section>
 
@@ -135,8 +152,9 @@ export default function About() {
           <div className="about-quote-slot">
             <QuoteCard
               fa={fragments.questions}
-              en={fragments.questionsEn}
               rotate={1.1}
+              depth={12}
+              phase={1.9}
             />
           </div>
         </Reveal>
@@ -152,11 +170,12 @@ export default function About() {
             <h2 className="display about-reading-title">
               The pages I have <em>read.</em>
             </h2>
+            <Botanical variant="pressed" className="about-reading-botanical" />
             <QuoteCard
               fa={fragments.pages}
-              en={fragments.pagesEn}
-              attribution="After Seneca"
               rotate={-1}
+              depth={10}
+              phase={2.4}
               className="about-reading-quote"
             />
           </Reveal>

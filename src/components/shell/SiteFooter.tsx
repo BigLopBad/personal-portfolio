@@ -71,13 +71,13 @@ export default function SiteFooter() {
           <ul>
             <li>
               <span style={{ color: "var(--bone-2)", fontSize: 13 }}>
-                Set in Playfair Display, DM Sans &amp; IBM&nbsp;Plex&nbsp;Mono.
-                Persian in Vazirmatn.
+                Set in Playfair Display, DM Sans, IBM&nbsp;Plex&nbsp;Mono
+                &amp; Caveat. Persian in Vazirmatn.
               </span>
             </li>
             <li>
               <span style={{ color: "var(--bone-2)", fontSize: 13 }}>
-                Built with React, Three.js and curiosity — no templates were
+                Built with React, canvas and curiosity — no templates were
                 harmed.
               </span>
             </li>

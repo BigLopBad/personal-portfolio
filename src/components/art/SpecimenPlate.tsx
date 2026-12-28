@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
+import { useIndependentPaperMotion } from "./useIndependentPaperMotion";
 
 /**
  * Museum specimen figure — image + catalog label + tape + gentle sway.
+ * The outer figure has independent pointer depth; the inner frame sways.
  */
 export default function SpecimenPlate({
   src,
@@ -12,6 +14,8 @@ export default function SpecimenPlate({
   sway = true,
   className = "",
   imgClassName = "",
+  depth = 8,
+  phase = 0,
 }: {
   src: string;
   alt: string;
@@ -21,9 +25,14 @@ export default function SpecimenPlate({
   sway?: boolean;
   className?: string;
   imgClassName?: string;
+  depth?: number;
+  phase?: number;
 }) {
+  const ref = useIndependentPaperMotion<HTMLElement>(depth, phase);
+
   return (
     <figure
+      ref={ref}
       className={`specimen ${sway ? "specimen--sway" : ""} ${className}`.trim()}
       style={{ "--tilt": `${rotate}deg` } as CSSProperties}
     >

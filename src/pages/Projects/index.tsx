@@ -3,31 +3,9 @@ import PageHeader from "../../components/ui/PageHeader";
 import Reveal from "../../components/ui/Reveal";
 import Stamp from "../../components/ui/Stamp";
 import Marquee from "../../components/ui/Marquee";
+import ProjectPlate from "../../components/art/ProjectPlate";
 import { projects } from "../../data/projects";
 import "../../styles/work.css";
-
-/** deterministic character plate derived from the slug */
-function slugPlate(slug: string): string {
-  const pool = "·:-=+*#%@";
-  let h = 0;
-  for (const c of slug) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const cols = 14;
-  const rows = 7;
-  let out = "";
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      h = (h * 1103515245 + 12345) >>> 0;
-      const v = (h >>> 16) % 100;
-      const cx = (x - cols / 2) / cols;
-      const cy = (y - rows / 2) / rows;
-      const r = Math.hypot(cx * 1.6, cy);
-      const score = v / 100 - r * 55;
-      out += score > 30 ? pool[8] : score > 15 ? pool[5] : score > 0 ? pool[3] : " ";
-    }
-    out += "\n";
-  }
-  return out;
-}
 
 export default function Projects() {
   return (
@@ -66,9 +44,13 @@ export default function Projects() {
                 <span className="pindex-status mono">{project.status}</span>
               </div>
 
-              <pre className="pindex-plate mono" aria-hidden="true">
-                {slugPlate(project.slug)}
-              </pre>
+              <ProjectPlate
+                slug={project.slug}
+                number={project.number}
+                name={project.name}
+                accent={`var(--${project.accent})`}
+                className="pindex-plate"
+              />
 
               <span className="pindex-arrow" aria-hidden="true">
                 <svg width="18" height="18">

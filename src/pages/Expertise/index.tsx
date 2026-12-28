@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "../../components/ui/PageHeader";
 import Reveal from "../../components/ui/Reveal";
 import Marquee from "../../components/ui/Marquee";
+import AsciiField from "../../components/art/AsciiField";
 import { instruments, method, families } from "../../data/expertise";
 import "../../styles/profile.css";
 
@@ -42,6 +43,44 @@ export default function Expertise() {
             <p className="method-step__note mono">{m.note}</p>
           </Reveal>
         ))}
+      </section>
+
+      {/* — computational exhibit — */}
+      <section className="section container computational-lab">
+        <Reveal className="computational-lab__copy">
+          <span className="label">
+            <span className="idx">EXHIBIT / 01</span> Computation as a material
+          </span>
+          <h2 className="display computational-lab__title">
+            A field that <em>answers.</em>
+          </h2>
+          <p className="prose">
+            Two waves meet on a character grid. Move the pointer, or focus the
+            plate and use the arrow keys, to disturb the interference pattern.
+            The drawing is generated in the browser — no video, no pre-rendered
+            frames.
+          </p>
+          <div className="computational-lab__legend mono">
+            <span>INPUT · POINTER / KEYS</span>
+            <span>OUTPUT · DENSITY / TONE</span>
+            <span>MODE · INTERFERENCE</span>
+          </div>
+        </Reveal>
+        <Reveal className="computational-lab__plate" delay={0.15}>
+          <AsciiField
+            mode="computational"
+            cols={92}
+            rows={38}
+            interactive
+            seed={7}
+            label="Interactive computational ASCII interference field"
+          />
+          <div className="computational-lab__readout mono" aria-hidden="true">
+            <span>GRID · LIVE</span>
+            <span>24 FPS · CANVAS</span>
+            <span>REDUCED MOTION · STATIC</span>
+          </div>
+        </Reveal>
       </section>
 
       {/* — the cabinet — */}

@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
-import { lazy, Suspense } from "react";
 import ChessArtifact from "../../components/art/ChessArtifact/ChessArtifact";
 import AsciiField from "../../components/art/AsciiField";
 import SpecimenPlate from "../../components/art/SpecimenPlate";
+import { Botanical, BotanicalSpecimen } from "../../components/art/Botanical";
+import PaperFragment from "../../components/art/PaperFragment";
 import QuoteCard from "../../components/ui/QuoteCard";
 import Marquee from "../../components/ui/Marquee";
 import Reveal from "../../components/ui/Reveal";
@@ -11,8 +12,6 @@ import { fragments } from "../../data/site";
 import { projects } from "../../data/projects";
 import poppyCollage from "../../assets/art/flowers/poppy-collage.webp";
 import "../../styles/home.css";
-
-const HomeScene = lazy(() => import("../../scenes/HomeScene"));
 
 function ArrowNE() {
   return (
@@ -39,10 +38,10 @@ export default function Home() {
 
         <div className="hero-topline">
           <span className="label">
-            <span className="idx">FIG. 001</span> — Independent mind /
-            creative technologist
+            <span className="idx">FIG. 001</span> — The living archive /
+            botanical &amp; computational study
           </span>
-          <span className="label">Est. 2026</span>
+          <span className="label">Est. MMXXVI</span>
         </div>
 
         <div className="hero-content">
@@ -85,17 +84,26 @@ export default function Home() {
           </div>
 
           <div className="hero-art">
-            <Suspense fallback={<div className="home-scene" />}>
-              <HomeScene />
-            </Suspense>
+            <BotanicalSpecimen />
+            <Botanical variant="fragment" className="hero-fragment" />
+            <PaperFragment
+              className="hero-note"
+              rotate={-4}
+              depth={7}
+              phase={1.2}
+              label="FIELD NOTE / 001"
+              handwriting
+            >
+              <span>still becoming</span>
+            </PaperFragment>
             <span className="art-label art-label--top mono">
-              OBJ. 001 / BRASS ARTIFACT
+              OBJ. 001 / SURREAL BOTANICAL
             </span>
             <span className="art-label art-label--bottom mono">
               FORM IS A LANGUAGE
             </span>
             <span className="art-label art-label--side marginalia marginalia--rot">
-              pointer-sensitive · real time
+              pointer-sensitive · independent layers
             </span>
           </div>
         </div>
@@ -150,30 +158,43 @@ export default function Home() {
               </Link>
             </div>
 
-            <p className="marginalia" style={{ marginTop: 56 }}>
-              Filed under — method, restlessness,
-              <br />
-              and the discipline of play.
-            </p>
+            <PaperFragment
+              className="approach-note"
+              rotate={2.2}
+              depth={9}
+              phase={0.7}
+              label="MARGINALIA / 01"
+              handwriting
+            >
+              <span>
+                method, restlessness,
+                <br />
+                and the discipline of play.
+              </span>
+            </PaperFragment>
           </Reveal>
 
           <Reveal className="approach-specimen" delay={0.15}>
+            <Botanical variant="engraving" className="approach-engraving" />
             <SpecimenPlate
               src={poppyCollage}
               alt="Mixed-media collage: torn handwritten letters, a dried poppy under glass, gold leaf"
               catalog="PL. VII"
               caption="Papaver & correspondence — mixed media, torn and re-assembled"
               rotate={1.4}
+              depth={10}
+              phase={0.8}
             />
           </Reveal>
 
           <Reveal className="approach-quote" delay={0.3}>
             <QuoteCard
               fa={fragments.forough}
-              en={fragments.foroughEn}
-              attribution="After Forough Farrokhzad"
               rotate={-1.6}
+              depth={14}
+              phase={1.7}
             />
+            <Botanical variant="blue" className="approach-blue" />
           </Reveal>
         </div>
       </section>
@@ -221,38 +242,43 @@ export default function Home() {
               <span className="idx">02</span> / Exhibit A
             </span>
             <h2 className="interlude-title display">
-              Koi, rendered
+              A flower, rendered
               <br />
               in <em>characters.</em>
             </h2>
             <p className="prose" style={{ marginTop: 20 }}>
               The archive speaks two languages — ink and machine. This plate is
-              printed live: a few thousand characters rearranging themselves
-              twelve times a second. The fish are shy; move across the paper.
+              printed live: a dense character field opening and closing like a
+              specimen. Move across the paper and watch its contour answer.
             </p>
+            <Botanical variant="pressed" className="interlude-botanical" />
             <Link to="/archive" className="link-arrow" style={{ marginTop: 30 }}>
               Enter the archive <ArrowNE />
             </Link>
           </Reveal>
 
           <Reveal className="interlude-plate" delay={0.15}>
-            <div className="paper interlude-paper">
-              <span className="tape tape--tl" aria-hidden="true" />
-              <span className="tape tape--tr" aria-hidden="true" />
+            <PaperFragment
+              className="interlude-paper"
+              rotate={-0.7}
+              depth={15}
+              phase={2.1}
+              tape
+            >
               <AsciiField
-                mode="koi"
-                cols={64}
-                rows={26}
-                className="ascii-field--paper"
-                label="Live ASCII artwork of koi fish swimming on parchment"
+                mode="specimen"
+                cols={88}
+                rows={36}
+                paper
+                label="Live ASCII botanical specimen opening and closing in characters"
               />
               <div className="interlude-caption mono">
                 <span className="specimen__cat">PL. IV</span>
                 <span>
-                  Koi in print — live type, ink on parchment, pointer-shy
+                  Specimen in print — live type, ink on aged paper
                 </span>
               </div>
-            </div>
+            </PaperFragment>
           </Reveal>
         </div>
       </section>
